@@ -1,0 +1,25 @@
+name,country,email,tier,last_updated
+Northwind Components GmbH,DE,sales@northwind-components.example,1,2026-11-12
+Fjord Packaging AS,NO,orders@fjord-packaging.example,2,2026-10-03
+Sahara Textiles SARL,MA,contact@sahara-textiles.example,2,2026-09-21
+Lumen Optics BV,Netherlands,info@lumen-optics.example,1,2026-11-28
+Cedar Logistics Ltd,GB,dispatch@cedar-logistics.example,3,2026-08-30
+Atlas Metalworks,ES,hello@atlas-metalworks.example,2,2025-03-14
+Pioneer Plastics SA,FR,sales@pioneer-plastics.example,tier 3,2026-07-19
+Orion Electronics Inc,US,support@orion-electronics.example,1,2026-10-15
+Harbor Foods Co,Atlantis,buyer@harbor-foods.example,2,2026-10-20
+Zenith Chemicals,IT,not-an-email,2,2026-09-09
+Vertex Tooling,PL,,2,2026-06-01
+Summit Fasteners,CZ,info@summit-fasteners.example,2,2022-02-10
+Delta Wire & Cable,SE,sales@delta-wire.example,2,2027-08-01
+Northwind Components,DE,sales@northwind-components.example,1,2026-11-12
+,FR,contact@mystery-supplier.example,1,2026-10-10
+Borealis Paper Oy,FI,office@borealis-paper.example,5,2026-10-10
+Coral Seafood Ltd,PT,sales@coral-seafood.example,1,10/11/2026
+Quartz Glassworks,,hello@quartz-glass.example,,2026-09-30
+Maple Timber Inc,CA,sales@maple-timber.example,2,2021-05-05
+"=HYPERLINK(""http://evil.example"",""click"")",US,x@y,1,2026-10-10
+Nimbus Cloud Hosting,IE,ops@nimbus-hosting.example,1,2026-12-01
+Redwood Furniture,xx,sales@redwood-furniture.example,3,2024-01-15
+Tidal Energy Partners,DK,tidal-energy,2,2020-01-01
+Summit Fasteners Ltd,CZ,info@summit-fasteners.example,2,2026-11-01
