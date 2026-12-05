@@ -41,7 +41,7 @@ services:
     environment:
       API_UPSTREAM: http://server:5000
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
 
 volumes:
   mongo-data:
