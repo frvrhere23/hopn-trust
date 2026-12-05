@@ -21,14 +21,23 @@ docker compose up --build
 
 Open http://localhost:8080.
 
-With `SEED_DEMO=true`, demo users are created for two organisations: `admin@`, `analyst@` and `viewer@acme-demo.example`, plus a Globex Demo organisation. All use `SEED_PASSWORD`.
+With `SEED_DEMO=true`, these demo users are created. All use `SEED_PASSWORD`.
 
+| Email | Role | Organisation |
+|---|---|---|
+| admin@acme-demo.example | Admin | Acme Demo |
+| analyst@acme-demo.example | Analyst | Acme Demo |
+| viewer@acme-demo.example | Viewer | Acme Demo |
+| admin@globex-demo.example | Admin | Globex Demo |
+
+Leave `MONGODB_URI` empty to use the bundled MongoDB container, or set it to an Atlas connection string ending in `/hopn`.
 
 ## Testing
-
 ```bash
 cd server && npm ci && npm test
 ```
+
+API integration tests are skipped unless `TEST_MONGODB_URI` is set to a MongoDB server; they create and drop a temporary test database.
 
 ## Documentation
 
