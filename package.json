@@ -1,0 +1,12 @@
+{
+  "name": "hopn-trust",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm --prefix client ci && npm --prefix client run build && npm --prefix server ci --omit=dev",
+    "start": "npm --prefix server start"
+  }
+}
