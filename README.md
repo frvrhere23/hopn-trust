@@ -250,3 +250,5 @@ test checks that one organisation cannot see the other's numbers.
 
 **Limits:** the sample is not random and does not represent the whole registry; records are legal
 entities, not verified suppliers; non-Latin names produce an empty duplicate key.
+
+**Live demo:** https://hopn-trustbhir.infrlo.com
