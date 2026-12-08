@@ -57,3 +57,10 @@ td.actions { white-space: nowrap; display: flex; gap: 6px; }
 .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 18px; min-width: 120px; font-size: 13px; color: var(--muted); }
 .stat b { display: block; font-size: 26px; color: var(--text); }
 .stat.ok b { color: var(--ok); } .stat.warn b { color: var(--warn); } .stat.quarantine b { color: var(--quar); } .stat.bad b { color: var(--bad); }
+
+.dashgrid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+.dashgrid .card { margin: 0; min-width: 0; } /* min-width: 0 stops Recharts overflowing the grid cell on phones */
+.dashgrid h3 { margin: 0 0 4px; font-size: 16px; } /* your global h3 style is too big for the dashboard cards */
+.chartbox { height: 240px; margin-top: 8px; }
+.meter { background: var(--line); border-radius: 4px; height: 8px; overflow: hidden; min-width: 60px; }
+.meter span { display: block; height: 100%; background: var(--primary); }

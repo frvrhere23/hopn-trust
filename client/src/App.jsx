@@ -9,11 +9,13 @@ import Quarantine from './pages/Quarantine.jsx';
 import Users from './pages/Users.jsx';
 import Audit from './pages/Audit.jsx';
 import Settings from './pages/Settings.jsx';
+import Dashboard from './pages/Dashboard.jsx';
 
 // The UI hides what a role cannot use. The server enforces the same rules on every request.
 const NAV = [
+   { to: '/dashboard', label: 'Dashboard', roles: ['admin', 'analyst', 'viewer'] },
   { to: '/suppliers', label: 'Suppliers', roles: ['admin', 'analyst', 'viewer'] },
-  { to: '/upload', label: 'Upload', roles: ['admin', 'analyst'] },
+  { to: '/upload', label: 'Upload', roles: ['admin', 'analyst',] },
   { to: '/quarantine', label: 'Quarantine', roles: ['admin', 'analyst'] },
   { to: '/users', label: 'Users', roles: ['admin'] },
   { to: '/audit', label: 'Audit log', roles: ['admin'] },
@@ -47,6 +49,7 @@ export default function App() {
       <main>
         <Routes>
           <Route path="/suppliers" element={<Suppliers />} />
+          <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/upload" element={guard(['admin', 'analyst'], <Upload />)} />
           <Route path="/quarantine" element={guard(['admin', 'analyst'], <Quarantine />)} />
           <Route path="/users" element={guard(['admin'], <Users />)} />

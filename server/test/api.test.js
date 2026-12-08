@@ -259,3 +259,74 @@ test('upload hardening', { skip }, async () => {
   assert.equal(odd.status, 201);
   assert.ok(!/[\\/<>]/.test(odd.body.upload.fileName));
 });
+
+test('stats: organisations are separated, viewers only see live records', { skip }, async () => {
+  assert.equal((await request(app).get('/api/stats')).status, 401);
+
+  const acme = await signup('Acme Stats', 'admin@acme-stats.example');
+  const globex = await signup('Globex Stats', 'admin@globex-stats.example');
+  const acmeOrgId = String((await models.User.findOne({ email: 'admin@acme-stats.example' }).lean()).orgId);
+
+  // A fresh organisation gets zeros, not an error.
+  const empty = (await globex.get('/api/stats')).body;
+  assert.equal(empty.total, 0);
+  assert.deepEqual(empty.topCountries, []);
+  assert.ok(empty.byRoute.every((r) => r.count === 0));
+
+  // Acme uploads the sample file; Globex uploads one Japanese supplier.
+  const up = await acme.post('/api/uploads').attach('file', sampleCsv, 'suppliers_sample.csv');
+  assert.equal(up.status, 201, JSON.stringify(up.body));
+  const { counts } = up.body.upload;
+  const gx = await globex.post('/api/uploads').attach(
+    'file',
+    Buffer.from('name,country,email,tier,last_updated\nTokyo Gears,JP,info@tokyo-gears.example,1,2026-11-20\n'),
+    'globex.csv',
+  );
+  assert.equal(gx.status, 201, JSON.stringify(gx.body));
+
+  const a = (await acme.get('/api/stats')).body;
+  assert.equal(a.total, counts.total);
+  const route = (body, name) => body.byRoute.find((r) => r.route === name).count;
+  assert.equal(route(a, 'Pass'), counts.pass);
+  assert.equal(route(a, 'Pass with flag'), counts.passWithFlag);
+  assert.equal(route(a, 'Quarantine'), counts.quarantine);
+  assert.equal(route(a, 'Reject'), counts.reject);
+  assert.equal(a.avgScore, Math.round(up.body.rows.reduce((sum, row) => sum + row.score, 0) / counts.total));
+  assert.equal(a.scoreHistogram.reduce((s, b) => s + b.count, 0), counts.total);
+  assert.ok(!a.topCountries.some((c) => c.country === 'JP'), "Globex's records never appear in Acme's numbers");
+
+  // An upload filter is still scoped to the caller's organisation.
+  const aUploadId = up.body.upload.id;
+  assert.equal((await acme.get(`/api/stats?uploadId=${aUploadId}`)).body.total, counts.total);
+  assert.equal((await globex.get(`/api/stats?uploadId=${aUploadId}`)).body.total, 0);
+
+  // Globex sees only its own single record, and a query-string orgId changes nothing.
+  const g = (await globex.get(`/api/stats?orgId=${acmeOrgId}`)).body;
+  assert.equal(g.total, 1);
+  assert.deepEqual(g.topCountries, [{ country: 'JP', count: 1 }]);
+
+  // Aggregates only: no supplier names in the response.
+  assert.equal(JSON.stringify(a).includes('Northwind'), false);
+
+  // Viewer: live records only (accepted + approved).
+  const viewer = await addUser(acme, 'viewer@acme-stats.example', 'viewer');
+  const v = (await viewer.client.get('/api/stats')).body;
+  assert.equal(v.scope, 'live');
+  assert.equal(v.total, counts.pass + counts.passWithFlag);
+  const viewerUpload = (await viewer.client.get('/api/uploads')).body.uploads[0];
+  assert.equal(viewerUpload.id, aUploadId);
+  assert.equal('counts' in viewerUpload, false);
+  const st = (body, name) => body.byStatus.find((s) => s.status === name).count;
+  assert.equal(st(v, 'quarantined'), 0);
+  assert.equal(st(v, 'rejected'), 0);
+  assert.equal((await viewer.client.get(`/api/stats?uploadId=${aUploadId}`)).body.total, v.total);
+
+  // Approving a quarantined row changes its status but not its route.
+  const first = (await acme.get('/api/quarantine')).body.items[0];
+  assert.equal((await acme.post(`/api/quarantine/${first.id}/decision`).send({ decision: 'approve' })).status, 200);
+  const after = (await acme.get('/api/stats')).body;
+  assert.equal(st(after, 'approved'), 1);
+  assert.equal(st(after, 'quarantined'), counts.quarantine - 1);
+  assert.equal(route(after, 'Quarantine'), counts.quarantine, 'route is "at upload"');
+  assert.equal((await viewer.client.get('/api/stats')).body.total, v.total + 1);
+});

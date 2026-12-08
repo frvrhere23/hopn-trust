@@ -14,12 +14,13 @@ import settingsRoutes from './routes/settings.js';
 import auditRoutes from './routes/audit.js';
 import uploadsRoutes from './routes/uploads.js';
 import suppliersRoutes from './routes/suppliers.js';
+import statsRoutes from './routes/stats.js';
 import { HttpError } from './util/http.js';
 
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
-  if (config.trustProxy) app.set('trust proxy', config.trustProxy); // needed behind Render/Railway so rate limits see real IPs
+  if (config.trustProxy) app.set('trust proxy', config.trustProxy); // I wanted it to use it for Render/Railway so rate limits see real IPs
 
   app.use(helmet()); // CSP, HSTS, X-Content-Type-Options, frame-ancestors, referrer policy, ...
   app.use(
@@ -32,7 +33,7 @@ export function createApp() {
   );
   app.use(express.json({ limit: '50kb' }));
   app.use(cookieParser());
-
+  
   const api = express.Router();
   api.use(
     rateLimit({
@@ -56,6 +57,7 @@ export function createApp() {
   api.use('/settings', settingsRoutes);
   api.use('/audit', auditRoutes);
   api.use('/uploads', uploadsRoutes);
+  api.use('/stats', statsRoutes);
   api.use('/', suppliersRoutes);
   api.use((_req, _res, next) => next(new HttpError(404, 'Not found')));
   app.use('/api', api);

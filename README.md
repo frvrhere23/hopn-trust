@@ -124,6 +124,25 @@ All demo accounts share the password configured through `SEED_PASSWORD`.
 
 Demo accounts are intended for evaluation and development, not production use.
 
+## GLEIF sample dataset
+
+The sample datasets in `data/` use real company names, countries, LEIs and last-updated dates from the [GLEIF Global LEI Index](https://www.gleif.org/en/lei-data/gleif-concatenated-file). GLEIF makes the LEI data available under [CC0 1.0](https://www.gleif.org/en/meta/lei-data-terms-of-use). This snapshot was retrieved on **8 December 2026**.
+
+The source was sampled through the GLEIF API across 10 countries and five registration statuses (ISSUED, LAPSED, RETIRED, MERGED and ANNULLED). For each country/status pair, the builder selects a deterministic page and keeps up to 12 unique records; pairs without records contribute none. The complete sample is split into alternating rows between `gleif-acme.csv` and `gleif-globex.csv`. **Email addresses and supplier tiers are generated placeholders, not GLEIF data.**
+
+Verify sample records in the [GLEIF search](https://search.gleif.org/):
+
+- [894500WUIDGEQBS0OO69 — KASTRATI Immobilien GmbH](https://search.gleif.org/#/record/894500WUIDGEQBS0OO69/record)
+- [39120001IO1IEBNJB640 — CHORUS CleanTech GmbH & Co. Solarpark Bockelwitz KG](https://search.gleif.org/#/record/39120001IO1IEBNJB640/record)
+- [984500D6FF8C3756C450 — CHINA UNIPOWER PLC](https://search.gleif.org/#/record/984500D6FF8C3756C450/record)
+- [984500EB43E1379DBA55 — DENALI](https://search.gleif.org/#/record/984500EB43E1379DBA55/record)
+- [9845006ED2F2A4M42D85 — New Feet B.V.](https://search.gleif.org/#/record/9845006ED2F2A4M42D85/record)
+- [894500MLQPH8XPUW0A48 — ALMA1921 MANAGEMENT SL](https://search.gleif.org/#/record/894500MLQPH8XPUW0A48/record)
+- [9845006B842C01377F89 — FRAME IMMOBILIARE S.R.L.](https://search.gleif.org/#/record/9845006B842C01377F89/record)
+- [254900OOHV52IK3UN713 — MANNING-SQUIRES-HENNIG CO., INC.](https://search.gleif.org/#/record/254900OOHV52IK3UN713/record)
+
+For the seeded demo organizations, the available demo emails are `admin@acme-demo.example`, `analyst@acme-demo.example`, `viewer@acme-demo.example` and `admin@globex-demo.example`. No demo passwords are published; configure `SEED_PASSWORD` locally. Upload the matching CSV **once per organization**—repeated uploads add more records and change dashboard totals.
+
 ## Configuration
 
 Application configuration is managed through environment variables.
@@ -192,3 +211,42 @@ hopn-trust/
 ## Project objective
 
 The project demonstrates how a multi-tenant supplier data platform can combine access control, data quality assessment, review workflows, and auditability in a single deployable application.
+## Dashboard and demo dataset
+
+The Dashboard page (all roles) shows totals by route, score distribution, top 10 countries,
+most frequent reason codes and staleness of last_updated, with an upload filter. Viewers see
+accepted and approved records only, matching the Suppliers page. `GET /api/stats` takes the
+organisation from the session, never from the request.
+
+**Data source:** GLEIF Global LEI Index (CC0 1.0), https://www.gleif.org/en/meta/lei-data-terms-of-use ,
+sampled 2026-12-08T08:55:38.361Z. The sample covers 10 countries and 5 registration statuses (one deterministic page
+per combination), category GENERAL only, company data only, no personal data. See
+`data/sampling-log.txt`.
+
+**What is real and what is not:** names, countries and last_updated dates are real GLEIF records.
+Emails and tiers are generated placeholders (GLEIF does not publish them). No defects were added.
+Scores reflect the real last_updated dates (older dates trigger STALE_DATE and VERY_STALE_DATE).
+Reject is 0 because real records have names and valid countries.
+
+**Verify a record:** take any LEI from `data/sample-leis.txt` and open
+https://search.gleif.org/#/record/LEI/record (replace LEI).
+
+**Reproduce:**
+```
+cd server
+node scripts/build-dataset.mjs
+node scripts/split-dataset.mjs ../data/gleif-all.csv
+node scripts/check-dataset.mjs ../data/gleif-acme.csv
+scripts/upload-dataset.sh ../data/gleif-acme.csv admin@acme-demo.example
+scripts/upload-dataset.sh ../data/gleif-globex.csv admin@globex-demo.example
+```
+Upload each file once per organisation: a second upload marks every row DUPLICATE_EXISTING.
+
+**Demo logins:** admin@acme-demo.example, analyst@acme-demo.example, viewer@acme-demo.example,
+admin@globex-demo.example (password set through SEED_PASSWORD).
+
+**Tenant isolation:** Acme and Globex hold different halves of the same sample. The integration
+test checks that one organisation cannot see the other's numbers.
+
+**Limits:** the sample is not random and does not represent the whole registry; records are legal
+entities, not verified suppliers; non-Latin names produce an empty duplicate key.
